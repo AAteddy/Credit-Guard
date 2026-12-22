@@ -1,0 +1,10 @@
+{
+    "model_name": "credit-risk-xgboost",
+    "model_version": "1.0.0",
+    "target_column": "default_payment_next_month",
+    "positive_class": 1,
+    "negative_class": 0,
+    "decision_threshold": 0.3,
+    "comparison_operator": ">=",
+    "decision_rule": "Predict default (1) when predicted probability is greater than or equal to the decision threshold."
+}

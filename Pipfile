@@ -15,8 +15,10 @@ uvicorn = "*"
 xlrd = "*"
 xgboost = "*"
 shap = "*"
+joblib = "*"
 
 [dev-packages]
+pytest = "*"
 
 [requires]
 python_version = "3.15"

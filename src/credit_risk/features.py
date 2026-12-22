@@ -1,3 +1,6 @@
+import numpy as np
+import pandas as pd
+
 # original feature groups
 PROFILE_FEATURES = [
     "limit_bal",
@@ -83,9 +86,6 @@ CANDIDATE_B_FEATURES = list(
     )
 )
 
-
-import numpy as np
-import pandas as pd
 
 # feature-engineering function
 def build_features(df: pd.DataFrame) -> pd.DataFrame:

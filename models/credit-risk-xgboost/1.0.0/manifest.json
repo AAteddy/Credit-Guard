@@ -1,0 +1,124 @@
+{
+    "model": {
+        "name": "credit-risk-xgboost",
+        "version": "1.0.0",
+        "algorithm": "XGBoost Classifier",
+        "artifact": "model.joblib",
+        "created_at": "2026-12-22T05:44:42.613793+00:00"
+    },
+    "prediction": {
+        "target_column": "default_payment_next_month",
+        "positive_class": 1,
+        "negative_class": 0,
+        "decision_policy": "decision_policy.json",
+        "decision_threshold": 0.3
+    },
+    "features": {
+        "feature_version": "1.0.0",
+        "feature_count": 40,
+        "feature_names": [
+            "limit_bal",
+            "sex",
+            "education",
+            "marriage",
+            "age",
+            "pay_0",
+            "pay_2",
+            "pay_3",
+            "pay_4",
+            "pay_5",
+            "pay_6",
+            "bill_amt1",
+            "bill_amt2",
+            "bill_amt3",
+            "bill_amt4",
+            "bill_amt5",
+            "bill_amt6",
+            "pay_amt1",
+            "pay_amt2",
+            "pay_amt3",
+            "pay_amt4",
+            "pay_amt5",
+            "pay_amt6",
+            "num_delayed_months",
+            "log_payment_coverage_ratio",
+            "num_payment_months",
+            "num_fully_paid_months",
+            "num_overpaid_months",
+            "has_positive_bill_history",
+            "max_delay_severity",
+            "avg_delay_severity",
+            "total_delay_severity",
+            "num_severe_delays",
+            "longest_delayed_streak",
+            "recent_delayed",
+            "recent_delayed_streak",
+            "avg_utilization",
+            "max_utilization",
+            "min_utilization",
+            "std_utilization"
+        ]
+    },
+    "training": {
+        "training_records": 24000,
+        "training_features": 40,
+        "training_dataset": "Candidate B development dataset",
+        "target_distribution": {
+            "0": {
+                "count": 18691,
+                "proportion": 0.7787916666666667
+            },
+            "1": {
+                "count": 5309,
+                "proportion": 0.22120833333333334
+            }
+        },
+        "cross_validation": {
+            "method": "RandomizedSearchCV",
+            "folds": 5,
+            "parameter_configurations": 30,
+            "best_roc_auc": 0.7880176546151378
+        },
+        "best_hyperparameters": {
+            "classifier__subsample": 0.9,
+            "classifier__reg_lambda": 3,
+            "classifier__reg_alpha": 0.1,
+            "classifier__n_estimators": 300,
+            "classifier__min_child_weight": 7,
+            "classifier__max_depth": 4,
+            "classifier__learning_rate": 0.03,
+            "classifier__gamma": 0.1,
+            "classifier__colsample_bytree": 0.7
+        }
+    },
+    "evaluation": {
+        "evaluation_stage": "Milestone 10",
+        "evaluation_dataset": "Untouched test set",
+        "test_records": 6000,
+        "evaluation_scope": "Historical evaluation of the tuned model during model development, before the final refit on all development records. These metrics are not a post-refit evaluation of model.joblib.",
+        "decision_threshold": 0.3,
+        "metrics": {
+            "roc_auc": 0.7821652098484277,
+            "accuracy": 0.7933333333333333,
+            "precision": 0.5312275664034458,
+            "recall": 0.557648831951771,
+            "f1_score": 0.5441176470588235
+        },
+        "confusion_matrix": {
+            "true_negatives": 4020,
+            "false_positives": 653,
+            "false_negatives": 587,
+            "true_positives": 740
+        },
+        "flagged_records": 1393,
+        "flagged_percentage": 0.2322
+    },
+    "software_environment": {
+        "python": "3.15.2",
+        "scikit_learn": "1.9.1",
+        "xgboost": "3.4.1",
+        "pandas": "3.1.2",
+        "numpy": "2.5.5",
+        "joblib": "1.6.0"
+    }
+}
