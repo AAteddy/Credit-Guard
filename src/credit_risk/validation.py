@@ -24,6 +24,21 @@ RAW_INPUT_FEATURES: Final[list[str]] = (
 EXPECTED_RAW_FEATURE_COUNT: Final[int] = len(RAW_INPUT_FEATURES)
 
 
+# --------------------------------------------------
+# Domain validation configuration
+# --------------------------------------------------
+
+ALLOWED_CATEGORICAL_VALUES: Final[dict[str, set[int]]] = {
+    "sex": {1, 2},
+    "education": {0, 1, 2, 3, 4, 5, 6},
+    "marriage": {0, 1, 2, 3},
+}
+
+ALLOWED_REPAYMENT_VALUES: Final[set[int]] = set(
+    range(-2, 9)
+)
+
+
 # ============================================================
 # Custom Exceptions
 # ============================================================
@@ -148,3 +163,63 @@ def validate_numeric_values(df: pd.DataFrame) -> None:
         raise InputValidationError(
             f"Infinite values in columns: {infinite_columns}"
         )
+        
+
+
+def validate_domain_values(df: pd.DataFrame) -> None:
+    """
+    Validate banking-specific feature values.
+
+    Assumes that structure and numerical validation
+    have already been completed successfully.
+    """
+
+    # Validate categorical features
+    for column, allowed_values in ALLOWED_CATEGORICAL_VALUES.items():
+
+        invalid_mask = ~df[column].isin(allowed_values)
+
+        if invalid_mask.any():
+            raise InputValidationError(
+                f"Invalid values in '{column}'. "
+                f"Allowed values: {sorted(allowed_values)}"
+            )
+
+    # Validate repayment status codes
+    for column in REPAYMENT_FEATURES:
+
+        invalid_mask = ~df[column].isin(
+            ALLOWED_REPAYMENT_VALUES
+        )
+
+        if invalid_mask.any():
+            raise InputValidationError(
+                f"Invalid repayment status in '{column}'. "
+                f"Allowed values: {sorted(ALLOWED_REPAYMENT_VALUES)}"
+            )
+
+    # Validate age
+    if (df["age"] <= 0).any():
+        raise InputValidationError(
+            "Age must be greater than zero."
+        )
+
+    if (df["age"] % 1 != 0).any():
+        raise InputValidationError(
+            "Age must be an integer."
+        )
+
+    # Validate credit limit
+    if (df["limit_bal"] <= 0).any():
+        raise InputValidationError(
+            "Credit limit must be greater than zero."
+        )
+
+    # Validate payment amounts
+    for column in PAYMENT_FEATURES:
+
+        if (df[column] < 0).any():
+            raise InputValidationError(
+                f"Payment amount in '{column}' "
+                "cannot be negative."
+            )

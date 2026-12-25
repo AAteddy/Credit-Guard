@@ -10,15 +10,16 @@ scikit-learn = "*"
 matplotlib = "*"
 seaborn = "*"
 jupyter = "*"
-fastapi = "*"
-uvicorn = "*"
 xlrd = "*"
 xgboost = "*"
 shap = "*"
 joblib = "*"
+fastapi = "*"
+uvicorn = {extras = ["standard"], version = "*"}
 
 [dev-packages]
 pytest = "*"
+httpx = "*"
 
 [requires]
 python_version = "3.15"
