@@ -5,42 +5,42 @@ from fastapi.testclient import TestClient
 from credit_risk.api.main import app
 
 
-@pytest.fixture(scope="module")
-def client():
-    with TestClient(app) as test_client:
-        yield test_client
+# @pytest.fixture(scope="module")
+# def client():
+#     with TestClient(app) as test_client:
+#         yield test_client
 
 
-@pytest.fixture
-def customer_payload():
-    return {
-        "limit_bal": 200000,
-        "sex": 1,
-        "education": 2,
-        "marriage": 1,
-        "age": 35,
+# @pytest.fixture
+# def customer_payload():
+#     return {
+#         "limit_bal": 200000,
+#         "sex": 1,
+#         "education": 2,
+#         "marriage": 1,
+#         "age": 35,
 
-        "pay_0": 0,
-        "pay_2": 0,
-        "pay_3": 0,
-        "pay_4": 0,
-        "pay_5": 0,
-        "pay_6": 0,
+#         "pay_0": 0,
+#         "pay_2": 0,
+#         "pay_3": 0,
+#         "pay_4": 0,
+#         "pay_5": 0,
+#         "pay_6": 0,
 
-        "bill_amt1": 45000,
-        "bill_amt2": 42000,
-        "bill_amt3": 40000,
-        "bill_amt4": 38000,
-        "bill_amt5": 35000,
-        "bill_amt6": 32000,
+#         "bill_amt1": 45000,
+#         "bill_amt2": 42000,
+#         "bill_amt3": 40000,
+#         "bill_amt4": 38000,
+#         "bill_amt5": 35000,
+#         "bill_amt6": 32000,
 
-        "pay_amt1": 10000,
-        "pay_amt2": 9500,
-        "pay_amt3": 9000,
-        "pay_amt4": 8500,
-        "pay_amt5": 8000,
-        "pay_amt6": 7500,
-    }
+#         "pay_amt1": 10000,
+#         "pay_amt2": 9500,
+#         "pay_amt3": 9000,
+#         "pay_amt4": 8500,
+#         "pay_amt5": 8000,
+#         "pay_amt6": 7500,
+#     }
 
 
 def test_health_endpoint(client):

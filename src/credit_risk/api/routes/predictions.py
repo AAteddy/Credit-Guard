@@ -1,8 +1,11 @@
+import logging
+
+from time import perf_counter
 from typing import Annotated
 
 import pandas as pd
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from credit_risk.model import CreditRiskPredictor
 
@@ -13,10 +16,16 @@ from credit_risk.api.schemas import (
     BatchPredictionRequest,
     PredictionResponse,
     BatchPredictionResponse,
+    ErrorResponse,
 )
 
 
-router = APIRouter(tags=["Predictions"])
+logger = logging.getLogger(__name__)
+
+
+router = APIRouter(
+    tags=["Predictions"]
+)
 
 
 PredictorDependency = Annotated[
@@ -29,27 +38,22 @@ def run_prediction(
     customers: list[CustomerRequest],
     predictor: CreditRiskPredictor,
 ) -> list[PredictionResponse]:
+    """
+    Execute model predictions for one or more customers.
+    """
+
+    start_time = perf_counter()
 
     raw_data = pd.DataFrame(
-        [customer.model_dump() for customer in customers]
+        [
+            customer.model_dump()
+            for customer in customers
+        ]
     )
 
-    try:
-        results = predictor.predict(raw_data)
+    results = predictor.predict(raw_data)
 
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail="Invalid customer data.",
-        ) from exc
-
-    except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail="Prediction failed.",
-        ) from exc
-
-    return [
+    predictions = [
         PredictionResponse(
             default_probability=float(
                 row["default_probability"]
@@ -63,10 +67,37 @@ def run_prediction(
         for _, row in results.iterrows()
     ]
 
+    duration_ms = round(
+        (perf_counter() - start_time) * 1000,
+        2,
+    )
+
+    logger.info(
+        "prediction_completed",
+        extra={
+            "batch_size": len(customers),
+            "model_name": predictor.model_name,
+            "model_version": predictor.model_version,
+            "duration_ms": duration_ms,
+        },
+    )
+
+    return predictions
+
 
 @router.post(
     "/predict",
     response_model=PredictionResponse,
+    responses={
+        422: {
+            "model": ErrorResponse,
+            "description": "Request validation failed.",
+        },
+        500: {
+            "model": ErrorResponse,
+            "description": "Internal prediction error.",
+        },
+    },
 )
 def predict_single(
     request: CustomerRequest,
@@ -83,6 +114,16 @@ def predict_single(
 @router.post(
     "/predict/batch",
     response_model=BatchPredictionResponse,
+    responses={
+        422: {
+            "model": ErrorResponse,
+            "description": "Batch request validation failed.",
+        },
+        500: {
+            "model": ErrorResponse,
+            "description": "Internal prediction error.",
+        },
+    },
 )
 def predict_batch(
     request: BatchPredictionRequest,
