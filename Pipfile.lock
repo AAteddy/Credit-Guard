@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "ef3e42e9c6dade3586cf2b7704204d0650fb5fa57ae23cb0fde06778dbbedf16"
+            "sha256": "47165a515025c10e69da22952c11203157fd0a2322fa9522ec43df4bc947fb38"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -151,17 +151,6 @@
             ],
             "markers": "python_full_version >= '3.7.0'",
             "version": "==4.15.0"
-        },
-        "bleach": {
-            "extras": [
-                "css"
-            ],
-            "hashes": [
-                "sha256:4202482733d85cedd04e59fcb2f89f4e4c7c385a78d3c3c23c30446843a37452",
-                "sha256:4b6b6a54fff2e69a3dde9d21cc6301220bee3c3cb792187d11403fd795031081"
-            ],
-            "markers": "python_version >= '3.10'",
-            "version": "==6.4.0"
         },
         "certifi": {
             "hashes": [
@@ -715,14 +704,6 @@
             "markers": "python_version >= '3.8'",
             "version": "==0.16.0"
         },
-        "httpcore": {
-            "hashes": [
-                "sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
-                "sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8"
-            ],
-            "markers": "python_version >= '3.8'",
-            "version": "==1.0.9"
-        },
         "httpcore2": {
             "hashes": [
                 "sha256:102fedc5041ea203b7776445c5a3a41566d8225b030a4bb33cd9c7486645cd5e",
@@ -854,14 +835,6 @@
             ],
             "markers": "python_version >= '3.9'",
             "version": "==0.9.0"
-        },
-        "httpx": {
-            "hashes": [
-                "sha256:75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc",
-                "sha256:d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
-            ],
-            "markers": "python_version >= '3.8'",
-            "version": "==0.28.1"
         },
         "httpx2": {
             "hashes": [
@@ -1807,6 +1780,7 @@
                 "sha256:1698cdc725dec6256cc9e7080217907ac8dd6cc7fa580eefd11af72c9db10b78",
                 "sha256:31d444c2b0ede36066a749b48b81cd7ef7f9243a0b3a8a13834f1dd51ffb78d0"
             ],
+            "index": "pypi",
             "markers": "python_version >= '3.10'",
             "version": "==0.27.0"
         },
@@ -2635,14 +2609,6 @@
             ],
             "markers": "python_version >= '3.10'",
             "version": "==3.8.0"
-        },
-        "tinycss2": {
-            "hashes": [
-                "sha256:3415ba0f5839c062696996998176c4a3751d18b7edaaeeb658c9ce21ec150661",
-                "sha256:d339d2b616ba90ccce58da8495a78f46e55d4d25f9fd71dfd526f07e7d53f957"
-            ],
-            "markers": "python_version >= '3.10'",
-            "version": "==1.5.1"
         },
         "tornado": {
             "hashes": [

@@ -5,8 +5,25 @@ from uuid import uuid4
 
 from fastapi import Request
 
+from credit_risk.api.metrics import (
+    HTTP_REQUESTS_TOTAL,
+    HTTP_REQUEST_DURATION_SECONDS,
+    HTTP_ERRORS_TOTAL,
+)
 
 logger = logging.getLogger(__name__)
+
+
+def get_endpoint_label(request: Request) -> str:
+    """
+    Return the registered route template.
+    
+    Avoid using arbitrary URL paths as metric labels.
+    """
+
+    route = request.scope.get("route")
+
+    return getattr(route, "path", "unmatched")
 
 
 async def request_logging_middleware(
@@ -35,10 +52,38 @@ async def request_logging_middleware(
         return response
 
     finally:
+        duration_seconds = (
+            perf_counter() - start_time
+        )
+        
         duration_ms = round(
             (perf_counter() - start_time) * 1000,
             2,
         )
+        
+        endpoint = get_endpoint_label(request)
+        
+        # Exclude the metrics endpoint from HTTP metrics.
+        if endpoint != "/metrics":
+
+            HTTP_REQUESTS_TOTAL.labels(
+                method=request.method,
+                endpoint=endpoint,
+                status_code=str(status_code),
+            ).inc()
+
+            HTTP_REQUEST_DURATION_SECONDS.labels(
+                method=request.method,
+                endpoint=endpoint,
+            ).observe(duration_seconds)
+
+            if status_code >= 400:
+                HTTP_ERRORS_TOTAL.labels(
+                    method=request.method,
+                    endpoint=endpoint,
+                    status_code=str(status_code),
+                ).inc()
+
 
         logger.info(
             "http_request_completed",

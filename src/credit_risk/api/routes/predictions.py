@@ -19,6 +19,13 @@ from credit_risk.api.schemas import (
     ErrorResponse,
 )
 
+from credit_risk.api.metrics import (
+    PREDICTION_REQUESTS_TOTAL,
+    PREDICTION_DURATION_SECONDS,
+    CUSTOMERS_PREDICTED_TOTAL,
+    PREDICTION_BATCH_SIZE,
+)
+
 
 logger = logging.getLogger(__name__)
 
@@ -43,46 +50,81 @@ def run_prediction(
     """
 
     start_time = perf_counter()
-
-    raw_data = pd.DataFrame(
-        [
-            customer.model_dump()
-            for customer in customers
-        ]
-    )
-
-    results = predictor.predict(raw_data)
-
-    predictions = [
-        PredictionResponse(
-            default_probability=float(
-                row["default_probability"]
-            ),
-            predicted_class=int(
-                row["predicted_class"]
-            ),
-            model_name=predictor.model_name,
-            model_version=predictor.model_version,
+    
+    model_labels = {
+        "model_name": predictor.model_name,
+        "model_version": predictor.model_version
+    }
+    
+    try:
+        
+        raw_data = pd.DataFrame(
+            [
+                customer.model_dump()
+                for customer in customers
+            ]
         )
-        for _, row in results.iterrows()
-    ]
 
-    duration_ms = round(
-        (perf_counter() - start_time) * 1000,
-        2,
-    )
+        results = predictor.predict(raw_data)
 
-    logger.info(
-        "prediction_completed",
-        extra={
-            "batch_size": len(customers),
-            "model_name": predictor.model_name,
-            "model_version": predictor.model_version,
-            "duration_ms": duration_ms,
-        },
-    )
+        predictions = [
+            PredictionResponse(
+                default_probability=float(
+                    row["default_probability"]
+                ),
+                predicted_class=int(
+                    row["predicted_class"]
+                ),
+                model_name=predictor.model_name,
+                model_version=predictor.model_version,
+            )
+            for _, row in results.iterrows()
+        ]
+    
+    except Exception:
+        PREDICTION_REQUESTS_TOTAL.labels(
+            **model_labels,
+            outcome="failure",
+        ).inc()
+        
+        # Preserve centralized exception handling.
+        raise
+    
+    else:
+        PREDICTION_REQUESTS_TOTAL.labels(
+            **model_labels,
+            outcome="success",
+        ).inc()
 
-    return predictions
+        CUSTOMERS_PREDICTED_TOTAL.labels(
+            **model_labels,
+        ).inc(len(predictions))
+
+        PREDICTION_BATCH_SIZE.labels(
+            **model_labels,
+        ).observe(len(customers))
+        
+        return predictions
+    
+    finally:
+        duration_seconds = (perf_counter() - start_time)
+        
+        PREDICTION_DURATION_SECONDS.labels(
+            **model_labels,
+        ).observe(duration_seconds)
+
+        logger.info(
+            "prediction_execution_finished",
+            extra={
+                "batch_size": len(customers),
+                "model_name": predictor.model_name,
+                "model_version": predictor.model_version,
+                "duration_ms": round(
+                    duration_seconds * 1000,
+                    2,
+                ),
+            },
+        )
 
 
 @router.post(

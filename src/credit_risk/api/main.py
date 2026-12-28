@@ -23,6 +23,8 @@ from credit_risk.validation import InputValidationError
 
 from credit_risk.model import CreditRiskPredictor
 
+from credit_risk.api.metrics import MODEL_LOADED
+
 from credit_risk.config import (
     MODEL_NAME,
     MODEL_VERSION,
@@ -32,6 +34,7 @@ from credit_risk.api.routes import (
     health,
     model_info,
     predictions,
+    metrics
 )
 
 
@@ -43,10 +46,17 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
-    Manage the application lifecycle.
+    Manage the application and model lifecycle.
     """
 
     # Startup
+    model_gauge = MODEL_LOADED.labels(
+        model_name=MODEL_NAME,
+        model_version=MODEL_VERSION,
+    )
+
+    model_gauge.set(0)
+    
     logger.info(
         "application_starting",
         extra={
@@ -59,6 +69,8 @@ async def lifespan(app: FastAPI):
         app.state.predictor = CreditRiskPredictor()
 
     except Exception as exc:
+        model_gauge.set(0)
+        
         logger.error(
             "model_loading_failed",
             extra={
@@ -69,6 +81,8 @@ async def lifespan(app: FastAPI):
         )
 
         raise
+    
+    model_gauge.set(1)
 
     logger.info(
         "model_loaded",
@@ -83,6 +97,8 @@ async def lifespan(app: FastAPI):
 
     finally:
         # Shutdown
+        model_gauge.set(0)
+        
         if hasattr(app.state, "predictor"):
             del app.state.predictor
 
@@ -143,3 +159,5 @@ app.include_router(health.router)
 app.include_router(model_info.router)
 
 app.include_router(predictions.router)
+
+app.include_router(metrics.router)

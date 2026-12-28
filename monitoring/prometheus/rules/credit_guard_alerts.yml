@@ -1,0 +1,71 @@
+groups:
+  - name: credit_guard_availability
+    rules:
+
+      - alert: CreditGuardAPIDown
+        expr: up{job="credit-guard-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: credit-guard-api
+        annotations:
+          summary: "Credit Guard API is unavailable"
+          description: >
+            Prometheus has been unable to scrape the
+            Credit Guard API for more than one minute.
+
+      - alert: CreditGuardModelNotLoaded
+        expr: credit_guard_model_loaded == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: credit-guard-api
+        annotations:
+          summary: "Credit Guard model is not loaded"
+          description: >
+            The application reports that its model
+            has not been loaded for more than one minute.
+
+  - name: credit_guard_performance
+    rules:
+
+      - alert: CreditGuardHighPredictionLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (
+              rate(credit_guard_prediction_duration_seconds_bucket[5m])
+            )
+          ) > 1
+          and
+          sum(
+            increase(credit_guard_prediction_duration_seconds_count[5m])
+          ) >= 20
+        for: 5m
+        labels:
+          severity: warning
+          service: credit-guard-api
+        annotations:
+          summary: "High prediction latency"
+          description: >
+            P95 prediction latency has exceeded one second
+            for five minutes with sufficient traffic.
+
+      - alert: CreditGuardHighHTTPErrorRate
+        expr: |
+          (
+            sum(rate(credit_guard_http_errors_total[5m]))
+            /
+            sum(rate(credit_guard_http_requests_total[5m]))
+          ) > 0.10
+          and
+          sum(increase(credit_guard_http_requests_total[5m])) >= 20
+        for: 5m
+        labels:
+          severity: warning
+          service: credit-guard-api
+        annotations:
+          summary: "High HTTP error rate"
+          description: >
+            More than 10 percent of HTTP requests
+            have returned errors for five minutes.
