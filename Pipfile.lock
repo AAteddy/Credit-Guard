@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "47165a515025c10e69da22952c11203157fd0a2322fa9522ec43df4bc947fb38"
+            "sha256": "8471495e462a47e6ed614cc21c3795f16b1515f12cc263be09aca5dc7bed8009"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -543,6 +543,10 @@
             ],
             "markers": "python_version >= '3.12'",
             "version": "==1.4.0"
+        },
+        "credit-risk": {
+            "editable": true,
+            "path": "."
         },
         "cycler": {
             "hashes": [
@@ -2933,14 +2937,6 @@
             ],
             "markers": "python_version >= '3.10'",
             "version": "==25.10.0"
-        },
-        "webencodings": {
-            "hashes": [
-                "sha256:565f9ad031c702dae404e27a099e3e09186a3ab1b9520f06d215502b651fd910",
-                "sha256:7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b"
-            ],
-            "markers": "python_version >= '3.10'",
-            "version": "==0.6.1"
         },
         "websocket-client": {
             "hashes": [

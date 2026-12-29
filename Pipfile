@@ -17,6 +17,7 @@ joblib = "*"
 fastapi = "*"
 uvicorn = {extras = ["standard"], version = "*"}
 prometheus-client = "*"
+credit-risk = {path = ".", editable = true}
 
 [dev-packages]
 pytest = "*"
