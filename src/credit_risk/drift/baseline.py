@@ -1,6 +1,7 @@
 from typing import Any
 
 import pandas as pd
+import numpy as np
 
 
 CATEGORICAL_FEATURES = {
@@ -44,9 +45,12 @@ def calculate_numerical_baseline(
     n_bins: int = 10,
 ) -> dict[str, Any]:
     """
-    Calculate numerical reference statistics and
-    quantile-based bucket boundaries.
+    Calculate numerical reference statistics,
+    bucket boundaries and bucket proportions.
     """
+    
+    if n_bins < 2:
+        raise ValueError("n_bins must be at least 2.")
 
     clean_series = pd.to_numeric(
         series,
@@ -64,9 +68,28 @@ def calculate_numerical_baseline(
 
     # Duplicate boundaries can occur when a feature
     # contains many identical values.
-    boundaries = sorted(
+    bin_boundaries = sorted(
         set(float(value) for value in quantiles)
     )
+    
+    # Assign observations to reference buckets.
+    # right=True means values equal to a boundary
+    # belong to the lower bucket.
+    
+    bucket_indices = np.searchsorted(
+        bin_boundaries,
+        clean_series.to_numpy(),
+        side="left",
+    )
+
+    bucket_counts = np.bincount(
+        bucket_indices,
+        minlength=len(bin_boundaries) + 1,
+    )
+
+    bin_proportions = (
+        bucket_counts / len(clean_series)
+    ).tolist()
 
     return {
         "type": "numerical",
@@ -76,7 +99,8 @@ def calculate_numerical_baseline(
         "std": float(clean_series.std(ddof=0)),
         "min": float(clean_series.min()),
         "max": float(clean_series.max()),
-        "bin_boundaries": boundaries,
+        "bin_boundaries": bin_boundaries,
+        "bin_proportions": bin_proportions
     }
 
 

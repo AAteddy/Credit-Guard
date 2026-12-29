@@ -114,3 +114,54 @@ def test_constant_numerical_feature():
     assert result["mean"] == 100.0
     assert result["std"] == 0.0
     assert result["bin_boundaries"] == [100.0]
+    
+    
+def test_numerical_bucket_proportions():
+
+    series = pd.Series(
+        [10, 20, 30, 40, 50],
+        name="limit_bal",
+    )
+
+    result = calculate_numerical_baseline(
+        series,
+        n_bins=2,
+    )
+
+    assert result["bin_boundaries"] == [30.0]
+
+    assert result["bin_proportions"] == [
+        0.6,
+        0.4,
+    ]
+
+
+def test_constant_feature_bucket_proportions():
+
+    series = pd.Series(
+        [100, 100, 100, 100],
+        name="limit_bal",
+    )
+
+    result = calculate_numerical_baseline(series)
+
+    assert result["bin_boundaries"] == [100.0]
+
+    assert result["bin_proportions"] == [
+        1.0,
+        0.0,
+    ]
+
+
+def test_bucket_proportions_sum_to_one():
+
+    series = pd.Series(
+        [10, 20, 30, 40, 50, 60],
+        name="limit_bal",
+    )
+
+    result = calculate_numerical_baseline(series)
+
+    assert sum(
+        result["bin_proportions"]
+    ) == pytest.approx(1.0)
